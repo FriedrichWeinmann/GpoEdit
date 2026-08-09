@@ -48,3 +48,12 @@ $session = New-GpeSession -ComputerName dc1.contoso.com -Credential $cred
 Set-GpeSetting -Provider Security -GpName 'Server Baseline' -Type 'System Log' -Name MaximumLogSize -Value 40960 -Session $session
 Remove-GpeSession -Session $session
 ```
+
+## Supported Scope
+
+This module is still under development, not everything that can be deployed in default GPOs can currently be modified.
+
+Supported Extensions / Plugins:
+
++ Registry (All the things covered in ADMX Files)
++ Security (User Rights Assignments, Audit Setting, etc.)
