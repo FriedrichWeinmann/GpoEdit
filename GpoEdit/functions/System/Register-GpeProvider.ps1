@@ -1,10 +1,11 @@
 ﻿function Register-GpeProvider {
 	<#
 	.SYNOPSIS
-		Register the logic to read and write a particular aspect of Group Policy.
+		Register the logic to read and write a particular aspect of a Group Policy Object's settings.
 	
 	.DESCRIPTION
-		Register the logic to read and write a particular aspect of Group Policy.
+		Register the logic to read and write a particular aspect of a Group Policy Object's settings.
+		Since each GPO extension has its own way of defining settings and there is no unified API for GPO, each extension must be implemented in its own respective way.
 	
 	.PARAMETER Name
 		The name of the provider.
@@ -41,7 +42,7 @@
 		Used to determine, whether a group policy object contains an unmanaged aspect or not.
 	
 	.EXAMPLE
-		PS C:\> Register-GpeProvider -Name Registry -Read $read -Write $write -Parameters $param -Description 'Read or write registry-based settings' -ExtensionID $guid
+		PS C:\> Register-GpeProvider -Name Registry -Get $get -Set $set -Remove $remove -Parameters $param -Description 'Read or write registry-based settings' -ExtensionID $guid
 
 		Registers the registry provider to read and write GPO settings based on registry values.
 	#>

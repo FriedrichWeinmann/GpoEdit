@@ -16,6 +16,9 @@ Write-Host "Starting Tests"
 
 Write-Host "Importing Module"
 
+# Disable Assembly Load so tests can progress on Machine without GPO Module
+$global:_GpoEdit_SkipAssemblies = $true
+
 $global:testroot = $PSScriptRoot
 $global:__pester_data = @{ }
 

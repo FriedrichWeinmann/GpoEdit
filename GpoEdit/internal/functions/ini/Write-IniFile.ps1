@@ -1,4 +1,28 @@
 ﻿function Write-IniFile {
+	<#
+	.SYNOPSIS
+		Writes structured data to an INI file.
+
+	.DESCRIPTION
+		Formats nested section data according to ordering and spacing configuration, then writes the resulting INI text with the requested encoding.
+
+	.PARAMETER Data
+		Section data to write. Each section contains name-value entries and may include default formatting data.
+
+	.PARAMETER Path
+		Path of the INI file to create or replace.
+
+	.PARAMETER Encoding
+		Text encoding used to write the file. The platform default is used when omitted.
+
+	.PARAMETER Config
+		Formatting configuration that controls section order, alphabetical sorting, spacing, and extra line breaks.
+
+	.EXAMPLE
+		PS C:\> Write-IniFile -Data $data -Path '.\GptTmpl.inf' -Encoding ([System.Text.Encoding]::Unicode) -Config $config
+
+		Formats the supplied sections using the configuration and writes a UTF-16 security template.
+	#>
 	[CmdletBinding()]
 	param (
 		[Parameter(Mandatory = $true)]

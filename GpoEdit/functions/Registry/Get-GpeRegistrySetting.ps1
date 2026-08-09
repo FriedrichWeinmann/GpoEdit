@@ -1,4 +1,22 @@
 ﻿function Get-GpeRegistrySetting {
+	<#
+	.SYNOPSIS
+		Gets registry settings from Group Policy objects.
+
+	.DESCRIPTION
+		Recursively reads registry policy values from each supplied Group Policy object. Results can be returned as registry-specific objects or generic GpoEdit entries.
+
+	.PARAMETER GpObject
+		Group Policy objects whose machine registry settings are read.
+
+	.PARAMETER AsEntry
+		Returns each result as a generic GpoEdit entry instead of a registry-specific object.
+
+	.EXAMPLE
+		PS C:\> Get-GpeGroupPolicy -Name 'Workstations' | Get-GpeRegistrySetting
+
+		Gets all machine registry policy values from the Workstations Group Policy object.
+	#>
 	[CmdletBinding()]
 	param (
 		[Parameter(ValueFromPipeline = $true)]
@@ -21,7 +39,7 @@
 				$Gpo
 			)
         
-			try { $findings = $Gpo.GetRegistrySettings('LocalMachine', $Path) }
+			try { $findings = $Gpo.GetRegistrySettings($Hive, $Path) }
 			catch { return }
         
 			foreach ($finding in $findings) {
@@ -35,14 +53,41 @@
 			}
 		}
 
-		$rootNodes = @(
-			'COMPONENTS'
-			'HARDWARE'
-			'SAM'
-			'SECURITY'
-			'SOFTWARE'
-			'SYSTEM'
-		)
+		$allHives = @{
+			<#
+			ClassesRoot = @(
+
+			)
+			#>
+			CurrentUser = @(
+				'AppEvents'
+				'Console'
+				'Control Panel'
+				'Environment'
+				'EUDC'
+				'Keyboard Layout'
+				'Network'
+				'Printers'
+				'Remote'
+				'SOFTWARE'
+				'System'
+				'Volatile Environment'
+			)
+			LocalMachine = @(
+				'COMPONENTS'
+				'HARDWARE'
+				'SAM'
+				'SECURITY'
+				'SOFTWARE'
+				'SYSTEM'
+			)
+			Users = @(
+				'.DEFAULT'
+				'S-1-5-18'
+				'S-1-5-19'
+				'S-1-5-20'
+			)
+		}
 
 		$valueCode = {
 			$this.Data.Value
@@ -59,8 +104,10 @@
 			$gpo = [Microsoft.GroupPolicy.GroupPolicyObject]::new()
 			$gpo.OpenDSGpo($dc, $object.ID, $false, $true)
 
-			$results = foreach ($node in $rootNodes) {
-				Get-GPRegistryChild -Path $node -Gpo $gpo
+			$results = foreach ($hive in $allHives.Keys) {
+				foreach ($node in $allHives[$hive]) {
+					Get-GPRegistryChild -Hive $hive -Path $node -Gpo $gpo
+				}
 			}
 			$gpo.Dispose()
 

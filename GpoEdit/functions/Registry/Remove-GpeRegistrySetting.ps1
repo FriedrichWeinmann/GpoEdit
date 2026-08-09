@@ -1,4 +1,29 @@
 ﻿function Remove-GpeRegistrySetting {
+	<#
+	.SYNOPSIS
+		Removes a registry value from Group Policy objects.
+
+	.DESCRIPTION
+		Deletes a policy registry value from each supplied Group Policy object and saves the affected user or machine side of the policy.
+
+	.PARAMETER GpObject
+		Group Policy objects from which to remove the registry value.
+
+	.PARAMETER Hive
+		Registry hive containing the value.
+
+	.PARAMETER Path
+		Registry key path containing the value.
+
+	.PARAMETER Name
+		Name of the registry value to remove.
+
+	.EXAMPLE
+		PS C:\> Get-GpeGroupPolicy -Name 'Workstations' | Remove-GpeRegistrySetting -Hive LocalMachine -Path 'Software\Contoso' -Name 'Enabled'
+
+		Removes the Enabled value from the specified machine registry path in the Workstations Group Policy object.
+	#>
+	[Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSUseShouldProcessForStateChangingFunctions", "")]
 	[CmdletBinding()]
 	param (
 		[Parameter(ValueFromPipeline = $true)]

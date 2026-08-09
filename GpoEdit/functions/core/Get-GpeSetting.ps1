@@ -1,4 +1,32 @@
 ﻿function Get-GpeSetting {
+	<#
+	.SYNOPSIS
+		Retrieves settings from Group Policy objects.
+
+	.DESCRIPTION
+		Retrieves settings from Group Policy objects.
+		The operation can run in remote GpoEdit sessions.
+
+	.PARAMETER Provider
+		Names of the registered GPO Settings Plugin / Extension to work with.
+		By default, all providers are queried.
+
+	.PARAMETER GpName
+		Name or pattern of the Group Policy objects to query.
+
+	.PARAMETER GpObject
+		Group Policy objects to query, such as objects returned by Get-GpeGroupPolicy.
+
+	.PARAMETER Session
+		Remote GpoEdit sessions in which to run the query.
+		Establish a GpoEdit session using New-GpeSession.
+
+	.EXAMPLE
+		PS C:\> Get-GpeGroupPolicy -Name 'Workstations' | Get-GpeSetting -Provider Registry
+
+		Gets registry settings from the Workstations Group Policy object.
+	#>
+	[Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSUseUsingScopeModifierInNewRunspaces", "")]
 	[CmdletBinding()]
 	Param (
 		[string[]]

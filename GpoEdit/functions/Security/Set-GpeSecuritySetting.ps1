@@ -1,4 +1,29 @@
 ﻿function Set-GpeSecuritySetting {
+	<#
+	.SYNOPSIS
+		Sets a security setting in Group Policy objects.
+
+	.DESCRIPTION
+		Creates or updates a named entry in a section of each supplied Group Policy object's security template. Account identifiers for Privilege Rights entries are normalized with the required prefix.
+
+	.PARAMETER GpObject
+		Group Policy objects in which to set the security setting.
+
+	.PARAMETER Type
+		Name of the security template section containing the setting.
+
+	.PARAMETER Name
+		Name of the security setting to set.
+
+	.PARAMETER Value
+		Value to assign. Empty strings, empty collections, and null values are accepted.
+
+	.EXAMPLE
+		PS C:\> Get-GpeGroupPolicy -Name 'Domain Security' | Set-GpeSecuritySetting -Type 'System Access' -Name 'MinimumPasswordLength' -Value 14
+
+		Sets MinimumPasswordLength to 14 in the Domain Security policy template.
+	#>
+	[Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSUseShouldProcessForStateChangingFunctions", "")]
 	[CmdletBinding()]
 	param (
 		[Parameter(ValueFromPipeline = $true)]

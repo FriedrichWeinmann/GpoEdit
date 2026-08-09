@@ -1,4 +1,26 @@
 ﻿function Remove-GpeSecuritySetting {
+	<#
+	.SYNOPSIS
+		Removes a security setting from Group Policy objects.
+
+	.DESCRIPTION
+		Removes a named entry from a section of each supplied Group Policy object's security template. Empty sections are removed before the template is written back.
+
+	.PARAMETER GpObject
+		Group Policy objects from which to remove the security setting.
+
+	.PARAMETER Type
+		Name of the security template section containing the setting.
+
+	.PARAMETER Name
+		Name of the security setting to remove.
+
+	.EXAMPLE
+		PS C:\> Get-GpeGroupPolicy -Name 'Domain Security' | Remove-GpeSecuritySetting -Type 'System Access' -Name 'MinimumPasswordLength'
+
+		Removes MinimumPasswordLength from the System Access section of the Domain Security policy template.
+	#>
+	[Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSUseShouldProcessForStateChangingFunctions", "")]
 	[CmdletBinding()]
 	param (
 		[Parameter(ValueFromPipeline = $true)]

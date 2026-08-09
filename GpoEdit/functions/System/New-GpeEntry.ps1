@@ -22,12 +22,16 @@
 	
 	.PARAMETER Data
 		The actual payload data of the entry.
+
+	.PARAMETER GpObject
+		The Group Policy object from which the entry was read.
 	
 	.EXAMPLE
 		PS C:\> New-GpeEntry -Provider Registry -Type Value -Identity Foo\Bar\Whatever -Value $valueHash.Registry -Data $result
 
 		Generates a new registry entry.
 	#>
+	[Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSUseShouldProcessForStateChangingFunctions", "")]
 	[CmdletBinding()]
 	param (
 		[Parameter(Mandatory = $true)]

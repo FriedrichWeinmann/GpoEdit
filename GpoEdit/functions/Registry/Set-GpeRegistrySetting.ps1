@@ -1,4 +1,32 @@
 ﻿function Set-GpeRegistrySetting {
+	<#
+	.SYNOPSIS
+		Sets a registry value in Group Policy objects.
+
+	.DESCRIPTION
+		Creates or updates a policy registry value in each supplied Group Policy object and saves the affected user or machine side of the policy.
+
+	.PARAMETER GpObject
+		Group Policy objects in which to set the registry value.
+
+	.PARAMETER Hive
+		Registry hive containing the value.
+
+	.PARAMETER Path
+		Registry key path containing the value.
+
+	.PARAMETER Name
+		Name of the registry value to set.
+
+	.PARAMETER Value
+		Value to assign.
+
+	.EXAMPLE
+		PS C:\> Get-GpeGroupPolicy -Name 'Workstations' | Set-GpeRegistrySetting -Hive LocalMachine -Path SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging -Name EnableScriptBlockInvocationLogging -Value 1
+
+		Sets the Enabled value in the specified machine registry path in the Workstations Group Policy object.
+	#>
+	[Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSUseShouldProcessForStateChangingFunctions", "")]
 	[CmdletBinding()]
 	param (
 		[Parameter(ValueFromPipeline = $true)]

@@ -1,5 +1,27 @@
 ﻿function Read-IniFile {
-	[OutputType([hashtable])]
+	<#
+	.SYNOPSIS
+		Reads an INI file into ordered dictionaries.
+
+	.DESCRIPTION
+		Parses INI sections and name-value pairs into nested hashtables.
+		Blank lines and semicolon comments are ignored, while malformed content is reported as errors.
+
+	.PARAMETER Path
+		Path to the INI file to read.
+
+	.PARAMETER Encoding
+		Text encoding used to read the file. The platform default is used when omitted.
+
+	.PARAMETER AllowEmpty
+		Allows entries whose value is empty.
+
+	.EXAMPLE
+		PS C:\> $settings = Read-IniFile -Path '.\GptTmpl.inf' -Encoding ([System.Text.Encoding]::Unicode) -AllowEmpty
+
+		Reads the security template as UTF-16 text and retains entries with empty values.
+	#>
+	[OutputType([ordered])]
 	[CmdletBinding()]
 	param (
 		[Parameter(Mandatory = $true)]

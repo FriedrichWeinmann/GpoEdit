@@ -1,4 +1,32 @@
 ﻿function New-GpeGroupPolicy {
+	<#
+	.SYNOPSIS
+		Creates a Group Policy object.
+
+	.DESCRIPTION
+		Creates a Group Policy object with the specified display name in the current domain, through a selected domain controller, or in one or more remote sessions.
+
+	.PARAMETER Name
+		Display name of the Group Policy object to create.
+		The target domain may not already have a GPO of that name.
+
+	.PARAMETER Server
+		Domain or domain controller through which to create the Group Policy object.
+		Defaults to the PDC Emulator is specifying a Domain.
+
+	.PARAMETER Credential
+		Credential used to resolve and connect to the specified server.
+
+	.PARAMETER Session
+		Remote sessions in which to create the Group Policy object.
+		Expects to be a session to a Domain Controller.
+
+	.EXAMPLE
+		PS C:\> New-GpeGroupPolicy -Name 'Workstation Baseline'
+
+		Creates a Group Policy object named 'Workstation Baseline' in the current domain.
+	#>
+	[Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSUseShouldProcessForStateChangingFunctions", "")]
 	[CmdletBinding()]
 	param (
 		[Parameter(Mandatory = $true)]

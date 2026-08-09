@@ -1,4 +1,19 @@
 ﻿function Get-GpeSecuritySetting {
+	<#
+	.SYNOPSIS
+		Gets security settings from Group Policy objects.
+
+	.DESCRIPTION
+		Reads each Group Policy object's security template and returns its configured security settings as GpoEdit entries. Privilege rights are returned as collections of account identifiers.
+
+	.PARAMETER GpObject
+		Group Policy objects whose security settings are read.
+
+	.EXAMPLE
+		PS C:\> Get-GpeGroupPolicy -Name 'Domain Security' | Get-GpeSecuritySetting
+
+		Reads the security template settings from the Domain Security Group Policy object.
+	#>
     [CmdletBinding()]
     param (
 		[Parameter(ValueFromPipeline = $true)]

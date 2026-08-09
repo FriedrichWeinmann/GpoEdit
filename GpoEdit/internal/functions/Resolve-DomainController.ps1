@@ -1,4 +1,23 @@
 ﻿function Resolve-DomainController {
+	<#
+	.SYNOPSIS
+		Resolves a domain name to a domain controller.
+
+	.DESCRIPTION
+		Determines whether the supplied server identifies a domain. Domain names and NetBIOS names are resolved to the domain's PDC emulator; explicit server names are returned unchanged.
+
+	.PARAMETER Server
+		Domain, NetBIOS domain name, or directory server to resolve.
+
+	.PARAMETER Credential
+		Credential used for LDAP discovery.
+
+	.EXAMPLE
+		PS C:\> Resolve-DomainController -Server 'contoso.com'
+
+		Returns the DNS host name of the PDC emulator for contoso.com.
+	#>
+	[OutputType([string])]
 	[CmdletBinding()]
 	param (
 		[Parameter(Mandatory = $true)]

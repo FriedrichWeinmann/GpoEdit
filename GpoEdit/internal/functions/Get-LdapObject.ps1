@@ -26,7 +26,7 @@
 		Return the raw AD object without processing it for PowerShell convenience.
 
 	.PARAMETER PageSize
-		Rather than searching in a specified path, switch to the schema naming context.
+		Number of LDAP results requested per page.
 
 	.PARAMETER MaxSize
 		The maximum number of items to return.
@@ -103,6 +103,24 @@
 	begin {
 		#region Utility Functions
 		function Get-PropertyName {
+			<#
+			.SYNOPSIS
+				Resolves the display casing of an LDAP property name.
+
+			.DESCRIPTION
+				Preserves casing from the requested property list, applies canonical casing to common Active Directory properties, and title-cases other property names.
+
+			.PARAMETER Key
+				LDAP property name to resolve.
+
+			.PARAMETER Property
+				Requested property names whose original casing should be preserved.
+
+			.EXAMPLE
+				PS C:\> Get-PropertyName -Key 'samaccountname' -Property @('*')
+
+				Returns SamAccountName using the canonical casing for that Active Directory property.
+			#>
 			[OutputType([string])]
 			[CmdletBinding()]
 			param (
@@ -125,10 +143,10 @@
 		function New-DirectoryEntry {
 			<#
         .SYNOPSIS
-            Generates a new directoryy entry object.
+			Generates a new directory entry object.
         
         .DESCRIPTION
-            Generates a new directoryy entry object.
+			Generates a new directory entry object.
         
         .PARAMETER Path
             The LDAP path to bind to.
@@ -241,10 +259,10 @@
 			foreach ($key in $ldapobject.Properties.Keys) {
 				$resultHash[(Get-PropertyName -Key $key -Property $Property)] = switch ($key) {
 					'ObjectClass' { $ldapobject.Properties[$key][@($ldapobject.Properties[$key]).Count - 1] }
-					'ObjectGuid' { [guid]::new(([byte[]]($ldapobject.Properties[$key] | Write-Output))) }
-					'ObjectSID' { [System.Security.Principal.SecurityIdentifier]::new(([byte[]]($ldapobject.Properties[$key] | Write-Output)), 0) }
+					'ObjectGuid' { [guid]::new(([byte[]]$($ldapobject.Properties[$key]))) }
+					'ObjectSID' { [System.Security.Principal.SecurityIdentifier]::new(([byte[]]$($ldapobject.Properties[$key])), 0) }
 						
-					default { $ldapobject.Properties[$key] | Write-Output }
+					default { $($ldapobject.Properties[$key]) }
 				}
 			}
 			if ($resultHash.ContainsKey("ObjectClass")) { $resultHash["PSTypeName"] = $resultHash["ObjectClass"] }

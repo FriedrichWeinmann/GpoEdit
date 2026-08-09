@@ -10,7 +10,7 @@
 		Used while reading GPO objects from AD, or when investigating GPO eventlog messages.
 	
 	.PARAMETER String
-		GPO Extension String from an AD Group POlicy Object
+		GPO Extension String from an AD Group Policy Object
 	
 	.PARAMETER Guid
 		GUID of the Client-Side GPO Extension to resolve.
@@ -21,6 +21,7 @@
 		Resolves the GPO extension associated with '{00000000-0000-0000-0000-000000000000}'
 		Which is the 'Core GPO Engine'
 	#>
+	[Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSPossibleIncorrectUsageOfAssignmentOperator", "")]
 	[CmdletBinding()]
 	param (
 		[Parameter(Mandatory = $true, ParameterSetName = 'String')]

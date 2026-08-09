@@ -5,9 +5,12 @@
 	
 	.DESCRIPTION
 		Returns a list of registered GPO Setting providers.
+		These are plugins matching a GPO extension that read, write or delete the settings for that extension.
+		Use Register-GpeProvider to create a new one.
 	
 	.PARAMETER Name
 		Name of the GPO Setting provider to filter by
+		Defaults to: '*'
 
 	.PARAMETER Safe
 		Only return trusted GPO Setting providers.

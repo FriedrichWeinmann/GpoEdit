@@ -1,4 +1,19 @@
 ﻿function Copy-GpoEdit {
+	<#
+	.SYNOPSIS
+		Deploys GpoEdit into a remote session.
+
+	.DESCRIPTION
+		Creates a temporary module directory in a remote session, copies and imports the current GpoEdit module there, marks it as session-deployed, and registers trusted local providers remotely.
+
+	.PARAMETER ToSession
+		PowerShell session into which GpoEdit is deployed.
+
+	.EXAMPLE
+		PS C:\> Copy-GpoEdit -ToSession $session
+
+		Copies the current GpoEdit module into the remote session and imports it for subsequent operations.
+	#>
 	[CmdletBinding()]
 	param (
 		[System.Management.Automation.Runspaces.PSSession]

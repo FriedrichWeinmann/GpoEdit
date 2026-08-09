@@ -112,7 +112,7 @@ else { '{0}: {1} > {2}' -f $_.Data.Hive, $Path, $_.Data.ValueName }
                             </TableColumnItem>
                             <TableColumnItem>
                                 <ScriptBlock>
- $_.Keys -join ", " 
+ $_.Parameters.Keys -join ", " 
                                 </ScriptBlock>
                             </TableColumnItem>
                             <TableColumnItem>
