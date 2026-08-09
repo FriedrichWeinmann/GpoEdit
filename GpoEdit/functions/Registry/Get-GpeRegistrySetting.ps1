@@ -1,0 +1,87 @@
+﻿function Get-GpeRegistrySetting {
+	[CmdletBinding()]
+	param (
+		[Parameter(ValueFromPipeline = $true)]
+		$GpObject,
+
+		[switch]
+		$AsEntry
+	)
+
+	begin {
+		function Get-GPRegistryChild {
+			[CmdletBinding()]
+			param (
+				[string]
+				$Path,
+        
+				[string]
+				$Hive,
+        
+				$Gpo
+			)
+        
+			try { $findings = $Gpo.GetRegistrySettings('LocalMachine', $Path) }
+			catch { return }
+        
+			foreach ($finding in $findings) {
+				if ($null -eq $finding) { continue }
+				if ($finding.GetType().FullName -ne 'Microsoft.GroupPolicy.RegistryItem') {
+					$finding
+					continue
+				}
+        
+				Get-GPRegistryChild -Hive $Hive -Gpo $Gpo -Path $finding.KeyPath
+			}
+		}
+
+		$rootNodes = @(
+			'COMPONENTS'
+			'HARDWARE'
+			'SAM'
+			'SECURITY'
+			'SOFTWARE'
+			'SYSTEM'
+		)
+
+		$valueCode = {
+			$this.Data.Value
+		}
+
+		$dc = [System.DirectoryServices.ActiveDirectory.Domain]::GetCurrentDomain().PdcRoleOwner
+		if (-not $dc) {
+			$ctx = [System.DirectoryServices.ActiveDirectory.DirectoryContext]::new([System.DirectoryServices.ActiveDirectory.DirectoryContextType]::DirectoryServer, $env:COMPUTERNAME)
+			$dc = [System.DirectoryServices.ActiveDirectory.DomainController]::GetDomainController($ctx)
+		}
+	}
+	process {
+		foreach ($object in $GpObject) {
+			$gpo = [Microsoft.GroupPolicy.GroupPolicyObject]::new()
+			$gpo.OpenDSGpo($dc, $object.ID, $false, $true)
+
+			$results = foreach ($node in $rootNodes) {
+				Get-GPRegistryChild -Path $node -Gpo $gpo
+			}
+			$gpo.Dispose()
+
+			foreach ($result in $results) {
+				$data = @{ }
+				foreach ($property in $result.PSObject.Properties) { $data[$property.Name] = $property.Value }
+				if ($AsEntry) {
+					New-GpeEntry -GpObject $object -Provider Registry -Type Value -Identity ('{0}:{1}>{2}' -f $result.Hive, $result.FullKeyPath, $result.ValueName) -Value $valueCode -Data $data
+				}
+				else {
+					[PSCustomObject]@{
+						PSTypeName = 'GpoEdit.Registry.Entry'
+						GPO        = $object
+						Hive       = $data.Hive
+						KeyPath    = $data.KeyPath
+						Name       = $data.ValueName
+						Value      = $data.Value
+						Data       = $data
+					}
+				}
+			}
+		}
+	}
+}
