@@ -1,36 +1,16 @@
 ﻿# GpoEdit
 
-ADD DESCRIPTION HERE
+> This Module is part of the [Actie Directory Management Framework](https://admf.one) Project.
 
-## Project Setup
+This module is an extensible tool to read and write the settings in Active Directory Group Policy objects.
 
-> TODO: Delete this section from the readme, once you are done with it
+Highlights:
 
-> Setup step 1: Configuring the project
-
-In the root folder - right beside this readme file - you can find a `config.psd1` file.
-You can find and adjust settings there, such as whether you want the version automatically updated or the `FunctionsToExport` be auto-generated.
-
-Each setting has a description, explaining what it does.
-If this is your first module project, you may want to enable `ExportFunction`, to have one less thing to deal with.
-
-> What you need to know & update
-
-Essentially, your module is ready to roll, just needing your content, so these are the things you need to update:
-
-```text
-readme.md
-GpoEdit\GpoEdit.psd1
-GpoEdit\functions
-GpoEdit\internal\functions
-GpoEdit\internal\scripts
-```
-
-+ `readme.md`: Add some description and examples on how to use your project, then delete the "Project Setup" section, which is for you only.
-+ `GpoEdit.psd1`: The module manifest. You may need to register your public functions here, maintain the version number or declare dependencies your module uses.
-+ `functions`: The folder your public functions go. That is, functions your users should have access to. One function per file, file should have the same name as the function.
-+ `internal\functions`: The folder where your internal functions should be placed, that users should not directly use. One function per file, file should have the same name as the function.
-+ `internal\scripts`: The folder where scripts go, that are run on module import only. Use for declaring module-wide variables, do some cleanup, or whatever else needs to happen only once per session.
++ Read & Write Settings in GPOs
++ Supports Credentials & Remoting
++ Copy settings across GPOs & Domains
++ Compare settings between two domains
++ Find all GPOs that define a specific setting
 
 ## Installation
 
@@ -49,4 +29,22 @@ Install-PSFModule -Name 'GpoEdit'
 
 ## Profit
 
-ADD EXAMPLES HERE
+> Get all Settings from a GPO
+
+```powershell
+Get-GpeSetting -GpName "Tier 0 Hardening"
+```
+
+> Get all Settings from all GPOs
+
+```powershell
+Get-GpeGroupPolicy | Get-GpeSetting
+```
+
+> Change A Setting in a Remote Forest
+
+```powershell
+$session = New-GpeSession -ComputerName dc1.contoso.com -Credential $cred
+Set-GpeSetting -Provider Security -GpName 'Server Baseline' -Type 'System Log' -Name MaximumLogSize -Value 40960 -Session $session
+Remove-GpeSession -Session $session
+```
