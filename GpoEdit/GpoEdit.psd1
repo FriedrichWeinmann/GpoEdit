@@ -63,6 +63,7 @@
 	# Functions to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no functions to export.
 	FunctionsToExport = @(
 		'Get-GpeGroupPolicy'
+		'Get-GpePreferenceSetting'
 		'Get-GpeProvider'
 		'Get-GpeRegistrySetting'
 		'Get-GpeSecuritySetting'
@@ -72,11 +73,13 @@
 		'New-GpeSession'
 		'Register-GpeProvider'
 		'Remove-GpeGroupPolicy'
+		'Remove-GpePreferenceSetting'
 		'Remove-GpeRegistrySetting'
 		'Remove-GpeSecuritySetting'
 		'Remove-GpeSession'
 		'Remove-GpeSetting'
 		'Resolve-GpeExtension'
+		'Set-GpePreferenceSetting'
 		'Set-GpeRegistrySetting'
 		'Set-GpeSecuritySetting'
 		'Set-GpeSetting'

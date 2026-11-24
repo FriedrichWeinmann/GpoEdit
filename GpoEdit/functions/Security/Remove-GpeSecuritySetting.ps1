@@ -35,6 +35,12 @@
 		$Name
 	)
 	begin {
+		$dc = [System.DirectoryServices.ActiveDirectory.Domain]::GetCurrentDomain().PdcRoleOwner
+		if (-not $dc) {
+			$ctx = [System.DirectoryServices.ActiveDirectory.DirectoryContext]::new([System.DirectoryServices.ActiveDirectory.DirectoryContextType]::DirectoryServer, $env:COMPUTERNAME)
+			$dc = [System.DirectoryServices.ActiveDirectory.DomainController]::GetDomainController($ctx)
+		}
+		
 		$encoding = [System.Text.Encoding]::GetEncoding("UTF-16LE")
 	}
 	process {
@@ -58,7 +64,7 @@
 			if (-not (Test-Path -Path $secPolPath)) {
 				return
 			}
-			$data = Read-IniFile -Path $secPolPath -Encoding $encoding -AllowEmpty
+			$data = Read-IniFile -Path $secPolPath -Encoding $encoding -AllowEmpty -HeaderOverride $script:_SecurityIniReadOverrides
 			
 			if (-not $data[$Type]) { return }
 			if (-not $data[$Type].Keys -contains $Name) { return }
@@ -68,7 +74,23 @@
 				$data.Remove($Type)
 			}
 
-			Write-IniFile -Data $data -Path $secPolPath -Encoding $encoding -Config $script:_SecurityConfig
+			try {
+				Write-IniFile -Data $data -Path $secPolPath -Encoding $encoding -Config $script:_SecurityConfig -HeaderOverride $script:_SecurityIniWriteOverrides
+
+				$gpo = [Microsoft.GroupPolicy.GroupPolicyObject]::new()
+				$gpo.OpenDSGpo($dc, $object.ID, $false, $true)
+				# Increments the GPO version and registers the CSE, so that clients apply the change
+				$gpo.Save(
+					$true, # Yes, this is a Machine Policy. We do not support User-mode security settings, which are marginal at best
+					$true, # Yes, we do not want to undo the last add
+					'{827D319E-6EAC-11D2-A4EA-00C04F79F83A}', # The ID of the Security Extension
+					$script:_ModuleGUID # The ID of the editor that did the change
+				)
+				$gpo.Dispose()
+			}
+			catch {
+				Write-Error "Failed to update GPO $($object.DisplayName) ($($object.ID)): Security > $Name : $Value | $_" -TargetObject$object
+			}
 		}
 	}
 }

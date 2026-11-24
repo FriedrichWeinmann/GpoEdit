@@ -4,13 +4,11 @@
 		Removes a Group Policy object.
 
 	.DESCRIPTION
-		Finds a Group Policy object by ID or display name and deletes it in the current domain, through a selected domain controller, or in one or more remote sessions. A missing object is treated as already removed.
+		Finds a Group Policy object by ID or display name and deletes it in the current domain, through a selected domain controller, or in one or more remote sessions.
+		A missing object is treated as already removed and will not cause an error.
 
 	.PARAMETER ID
-		Directory ID of the Group Policy object to remove.
-
-	.PARAMETER Name
-		Display name of the Group Policy object to remove.
+		Directory ID or Name of the Group Policy object to remove.
 
 	.PARAMETER Server
 		Domain or domain controller through which to remove the Group Policy object.
@@ -22,40 +20,64 @@
 		Remote sessions in which to remove the Group Policy object.
 		Expects to be a session to a Domain Controller.
 
+	.PARAMETER PassThru
+		Return results objects for the changes applied.
+		Mostly useful for troubleshooting in remoting situaitons.
+
 	.EXAMPLE
 		PS C:\> Get-GpeGroupPolicy -Name 'Obsolete Policy' | Remove-GpeGroupPolicy
 
 		Removes the Group Policy object returned for 'Obsolete Policy' by passing its ID through the pipeline.
 	#>
-	[Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSUseShouldProcessForStateChangingFunctions", "")]
-	[CmdletBinding(DefaultParameterSetName = 'ByID')]
+	[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '')]
+	[CmdletBinding(DefaultParameterSetName = 'Default')]
 	param (
-		[Parameter(Mandatory = $true, ValueFromPipelineByPropertyName = $true, ValueFromPipeline = $true, ParameterSetName = 'ByID')]
+		[Parameter(Mandatory = $true, ValueFromPipelineByPropertyName = $true, ValueFromPipeline = $true)]
+		[Alias('DisplayName')]
+		[Alias('Name')]
 		[string]
 		$ID,
 
-		[Parameter(Mandatory = $true, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByName')]
-		[Alias('DisplayName')]
-		[string]
-		$Name,
-
+		[Parameter(Mandatory = $true, ParameterSetName = 'Server')]
 		[string]
 		$Server,
 		
+		[Parameter(ParameterSetName = 'Server')]
 		[PSCredential]
 		$Credential,
 		
+		[Parameter(Mandatory = $true, ParameterSetName = 'Session')]
 		[System.Management.Automation.Runspaces.PSSession[]]
-		$Session
+		$Session,
+
+		[switch]
+		$PassThru
 	)
 	begin {
 		#region Code
 		$code = {
 			param (
-				$ID,
-				$Name
+				$Data
 			)
 
+			#region Boilerplate
+			$ID = $Data.ID
+
+			$result = [PSCustomObject]@{
+				Domain  = $null
+				GpoID   = ''
+				GpoName = ''
+				Success = $false
+				Error   = $null
+			}
+
+			trap {
+				$result.Success = $false
+				$result.Error = $_
+				return $result
+			}
+
+			#region Resolve Conversation Partner
 			try { Add-Type -AssemblyName 'Microsoft.GroupPolicy.Management.Interop' -ErrorAction Stop }
 			catch { Add-Type -Path 'C:\Windows\Microsoft.Net\assembly\GAC_64\Microsoft.GroupPolicy.Management.Interop\*\Microsoft.GroupPolicy.Management.Interop.dll' -ErrorAction Stop }
 			
@@ -64,81 +86,79 @@
 				$ctx = [System.DirectoryServices.ActiveDirectory.DirectoryContext]::new([System.DirectoryServices.ActiveDirectory.DirectoryContextType]::DirectoryServer, $env:COMPUTERNAME)
 				$dc = [System.DirectoryServices.ActiveDirectory.DomainController]::GetDomainController($ctx)
 			}
-
+			#endregion Resolve Conversation Partner
+			
+			#region Resolve Domain
 			$searcher = [System.DirectoryServices.DirectorySearcher]::new()
 			$searcher.SearchRoot = [System.DirectoryServices.DirectoryEntry]::new("LDAP://$dc")
 			$searcher.Filter = '(objectCategory=domainDNS)'
-			$null = $searcher.PropertiesToLoad.Add("distinguishedName")
+			$null = $searcher.PropertiesToLoad.Add('distinguishedName')
 			$dFound = $searcher.FindOne()
-			$domain = $dfound.Path -replace '^.+?DC=' -replace ',DC=', '.'
-			$searcher.SearchRoot = [System.DirectoryServices.DirectoryEntry]::new("LDAP://$dc")
-			if ($ID) { $searcher.Filter = "(&(objectCategory=groupPolicyContainer)(CN=$ID))" }
-			else { $searcher.Filter = "(&(objectCategory=groupPolicyContainer)(displayName=$Name))" }
+			$result.Domain = $dfound.Path -replace '^.+?DC=' -replace ',DC=', '.'
+			#endregion Resolve Domain
+
+			#endregion Boilerplate
+
+			if ($ID -as [guid]) {
+				$gpoID = '{{{0}}}' -f ($ID -as [guid])
+				$result.GpoID = $gpoID
+				$gpoName = ''
+				$searcher.Filter = "(&(objectCategory=groupPolicyContainer)(CN=$gpoID))"
+			}
+			else {
+				$gpoID = ''
+				$gpoName = $ID
+				$result.GpoName = $gpoName
+				$searcher.Filter = "(&(objectCategory=groupPolicyContainer)(displayName=$gpoName))"
+			}
+
 			$null = $searcher.PropertiesToLoad.Clear()
-			$null = $searcher.PropertiesToLoad.Add("displayName")
-			$null = $searcher.PropertiesToLoad.Add("CN")
+			$null = $searcher.PropertiesToLoad.Add('displayName')
+			$null = $searcher.PropertiesToLoad.Add('CN')
 			$found = $searcher.FindOne()
 
 			if (-not $found) {
-				[PSCustomObject]@{
-					Domain  = $domain
-					GpoID   = $ID
-					GpoName = $Name
-					Success = $true
-					Error   = $null
-				}
-				return
+				$result.Success = $true
+				$result.Error = 'Object not found'
+				return $result
 			}
+			$result.GpoName = $($found.Properties.displayName)
+			$result.GpoID = $($found.Properties.cn)
 
 			try {
 				$gpo = [Microsoft.GroupPolicy.GroupPolicyObject]::new()
-				$gpo.OpenDSGpo($dc, $($found.Properties.cn), $false, $false)
+				$gpo.OpenDSGpo($dc, $result.GpoID, $false, $false)
 				$gpo.Delete()
-				[PSCustomObject]@{
-					Domain  = $domain
-					GpoID   = $($found.Properties.cn)
-					GpoName = $($found.Properties.displayName)
-					Success = $true
-					Error   = $null
-				}
-				return
+				$result.Success = $true
+				
+				return $result
 			}
 			catch {
-				[PSCustomObject]@{
-					Domain  = $domain
-					GpoID   = $($found.Properties.cn)
-					GpoName = $($found.Properties.displayName)
-					Success = $false
-					Error   = $_
-				}
-				return
+				$result.Error = $_
+				return $result
 			}
 		}
 		#endregion Code
 	}
 	process {
-		if ($Session) {
-			$results = Invoke-Command -Session $Session -ScriptBlock $code -ArgumentList $ID, $Name
-			foreach ($result in $results) {
-				if ($result.Success) { continue }
-				Write-Error $result.Error -TargetObject $result.Domain
-			}
+		$data = @{
+			ID = $ID
 		}
 
+		$param = @{}
+		if ($Session) {
+			$param = @{ Session = $Session }
+		}
 		if ($Server) {
 			$targetDC = Resolve-DomainController -Server $Server -Credential $Credential
 			$param = @{ ComputerName = $targetDC }
 			if ($Credential) { $param.Credential = $Credential }
-
-			$result = Invoke-Command @param -ScriptBlock $code -ArgumentList $ID, $Name
-			if ($result.Success) { return }
+		}
+		$results = Invoke-Command @param -ScriptBlock $code -ArgumentList $data
+		foreach ($result in $results) {
+			if ($PassThru) { $result }
+			if ($result.Success) { continue }
 			Write-Error $result.Error -TargetObject $result.Domain
 		}
-
-		if ($Session -or $Server) { return }
-
-		$result = Invoke-Command -ScriptBlock $code -ArgumentList $ID, $Name
-		if ($result.Success) { return }
-		Write-Error $result.Error -TargetObject $result.Domain
 	}
 }
