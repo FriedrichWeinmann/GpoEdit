@@ -49,6 +49,7 @@
 	.PARAMETER Options
 		Additional attributes to set on the preference item element, such as bypassErrors, userContext, removePolicy, status or disabled.
 		Boolean values are converted to 1 and 0.
+		Defaults to: @{}
 
 	.EXAMPLE
 		PS C:\> Get-GpeGroupPolicy -Name 'Workstations' | Set-GpePreferenceSetting -Scope Machine -Type Services -Name Spooler -Value @{ startupType = 'DISABLED'; serviceName = 'Spooler'; serviceAction = 'STOP'; timeout = 30 }

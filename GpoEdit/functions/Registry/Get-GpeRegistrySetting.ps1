@@ -7,7 +7,7 @@
 		Recursively reads registry policy values from each supplied Group Policy object. Results can be returned as registry-specific objects or generic GpoEdit entries.
 
 	.PARAMETER GpObject
-		Group Policy objects whose machine registry settings are read.
+		Group Policy objects whose machine and user registry settings are read.
 
 	.PARAMETER AsEntry
 		Returns each result as a generic GpoEdit entry instead of a registry-specific object.
@@ -15,7 +15,7 @@
 	.EXAMPLE
 		PS C:\> Get-GpeGroupPolicy -Name 'Workstations' | Get-GpeRegistrySetting
 
-		Gets all machine registry policy values from the Workstations Group Policy object.
+		Gets machine and user registry policy values from the Workstations Group Policy object.
 	#>
 	[CmdletBinding()]
 	param (

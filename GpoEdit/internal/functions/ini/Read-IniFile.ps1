@@ -11,7 +11,8 @@
 		Path to the INI file to read.
 
 	.PARAMETER Encoding
-		Text encoding used to read the file. The platform default is used when omitted.
+		Text encoding used to read the file. The platform default is used when omitted, unless a byte order mark identifies the encoding.
+		On PowerShell 7, instead of the platform default, it defaults to UTF8.
 
 	.PARAMETER AllowEmpty
 		Allows entries whose value is empty.

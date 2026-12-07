@@ -80,6 +80,7 @@
 			foreach ($extension in $gpo.MachineExtensions, $gpo.UserExtensions | Write-Output) {
 				if (-not $extension) { continue }
 				if ($extension.Guid -in $allProviders.ExtensionID) { continue }
+				if ($extension.Name -eq 'Core GPO Engine') { continue }
 
 				New-GpeEntry -GpObject $gpo -Provider $extension.Name -Type 'NotImplemented' -Identity 'This GPO Extension has no matching Provider implemented' -Value { 'Unknown settings' } -Data @{}
 			}

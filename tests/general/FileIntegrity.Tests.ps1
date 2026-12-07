@@ -15,6 +15,11 @@ Describe "Verifying integrity of module files" {
 			
 			.PARAMETER Path
 				The file to test
+
+			.EXAMPLE
+				PS C:\> Get-FileEncoding -Path '.\GpoEdit\functions\System\New-GpeEntry.ps1'
+
+				Returns UTF8 BOM when the file begins with the UTF-8 byte order mark.
 		#>
 			[CmdletBinding()]
 			Param (

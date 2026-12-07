@@ -1,4 +1,49 @@
 ﻿function Compare-GpeSetting {
+	<#
+	.SYNOPSIS
+		Compares settings from two Group Policy objects.
+
+	.DESCRIPTION
+		Compares settings by identity and reports settings missing from either side or having different values.
+		Registered comparison policies can supply custom comparison logic or dictionary keys to ignore.
+		Results identify the setting, comparison type, values, and source policies on both sides.
+		Equal settings are omitted unless IncludeEqual is specified.
+
+	.PARAMETER SettingsA
+		Settings for side A, such as objects returned by Get-GpeSetting.
+		When supplied, these settings take precedence over PolicyNameA.
+
+	.PARAMETER SettingsB
+		Settings for side B, such as objects returned by Get-GpeSetting.
+		When supplied, these settings take precedence over PolicyNameB.
+
+	.PARAMETER IncludeEqual
+		Includes settings whose values are equal on both sides.
+
+	.PARAMETER ExcludeDifferent
+		Suppresses settings with different values or missing from either side.
+		Combine with IncludeEqual to return only equal settings.
+
+	.PARAMETER PolicyNameA
+		Name of the Group Policy object to lookup for side A when SettingsA is not supplied.
+
+	.PARAMETER SessionA
+		Remote GpoEdit session to use when resolving the policy and settings for side A.
+		Establish a GpoEdit session using New-GpeSession.
+
+	.PARAMETER PolicyNameB
+		Name of the Group Policy object to lookup for side B when SettingsB is not supplied.
+
+	.PARAMETER SessionB
+		Remote GpoEdit session to use when resolving the policy and settings for side B.
+		Establish a GpoEdit session using New-GpeSession.
+
+	.EXAMPLE
+		PS C:\> Compare-GpeSetting -SettingsA (Get-GpeSetting -GpName 'Workstations - Baseline') -SettingsB (Get-GpeSetting -GpName 'Workstations - Production')
+
+		Retrieves settings from the baseline and production Group Policy objects and supplies them for comparison.
+		The current implementation raises a parameter-binding error rather than returning comparison results.
+	#>
 	[CmdletBinding()]
 	param (
 		$SettingsA,
@@ -58,6 +103,7 @@
 		}
 
 		function New-Result {
+			[Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSUseShouldProcessForStateChangingFunctions", "")]
 			[CmdletBinding()]
 			param (
 				[string]
@@ -92,8 +138,8 @@
 	}
 	process {
 		try {
-			$effectiveA = Resolve-Setting -Settings $SettingsA -Credential $CredentialA -Session $SessionA -Side SideA
-			$effectiveB = Resolve-Setting -Settings $SettingsB -Credential $CredentialB -Session $SessionB -Side SideB
+			$effectiveA = Resolve-Setting -Settings $SettingsA -PolicyName $PolicyNameA -Session $SessionA -Side SideA
+			$effectiveB = Resolve-Setting -Settings $SettingsB -PolicyName $PolicyNameB -Session $SessionB -Side SideB
 		}
 		catch {
 			throw

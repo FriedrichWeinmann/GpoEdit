@@ -23,10 +23,25 @@
 		When performing a remote query, use PowerShell remoting instead of remote LDAP.
 		May be necessary to read GPO comments, as those require SMB access to the Sysvol.
 
+	.PARAMETER Session
+		Remote sessions in which to search for Group Policy objects.
+		Expects to be a session to a Domain Controller.
+
 	.EXAMPLE
 		PS C:\> Get-GpeGroupPolicy
 
 		List all Group Policy objects in the current domain.
+
+	.EXAMPLE
+		PS C:\> Get-GpeGroupPolicy -Name 'Workstation*' -Server 'contoso.com'
+
+		Lists Group Policy objects whose display names begin with 'Workstation' by querying the PDC Emulator of contoso.com.
+
+	.EXAMPLE
+		PS C:\> $session = New-PSSession -ComputerName 'dc01.contoso.com'
+		PS C:\> Get-GpeGroupPolicy -Name 'Workstation*' -Session $session
+
+		Lists matching Group Policy objects by running the query in the remote session on dc01.contoso.com.
 	#>
 	[CmdletBinding()]
 	param (
@@ -235,6 +250,7 @@
 				.LINK
 					New-DirectoryEntry
 				#>
+				[Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSReviewUnusedParameter", "")]
 				[Alias('ldap')]
 				[CmdletBinding(DefaultParameterSetName = 'SearchRoot')]
 				param (

@@ -1,4 +1,32 @@
 ﻿function Get-GpeWmiFilter {
+	<#
+	.SYNOPSIS
+		Searches Active Directory for Group Policy WMI filters.
+
+	.DESCRIPTION
+		Retrieves Group Policy WMI filters from Active Directory and filters them by name and, optionally, ID.
+		Returns filter objects with their names, IDs, descriptions, authors, distinguished names, and parsed WMI conditions.
+
+	.PARAMETER Name
+		Name of the WMI filter to match. Supports wildcards.
+		Defaults to: '*'
+
+	.PARAMETER ID
+		One or more WMI filter GUIDs to match in addition to the name filter.
+
+	.PARAMETER Server
+		Domain controller or LDAP server to query.
+		If omitted, uses the current directory context.
+
+	.PARAMETER Credential
+		Credentials to use for the AD request.
+		If omitted, uses the calling identity.
+
+	.EXAMPLE
+		PS C:\> Get-GpeWmiFilter -Name 'Windows 11*' -Server 'dc01.contoso.com'
+
+		Returns WMI filters whose names begin with 'Windows 11' from the domain queried through dc01.contoso.com, including their parsed WMI conditions.
+	#>
 	[CmdletBinding()]
 	param (
 		[string]

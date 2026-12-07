@@ -19,15 +19,17 @@
 	.PARAMETER Value
 		A Scriptblock showing the actual value of the setting.
 		This is used to generate a script property, the code should use $this.Data to access actual data of the entry.
+		Defaults to: {}
 	
 	.PARAMETER Data
 		The actual payload data of the entry.
+		Defaults to: @{ }
 
 	.PARAMETER GpObject
 		The Group Policy object from which the entry was read.
 	
 	.EXAMPLE
-		PS C:\> New-GpeEntry -Provider Registry -Type Value -Identity Foo\Bar\Whatever -Value $valueHash.Registry -Data $result
+		PS C:\> New-GpeEntry -GpObject $gpo -Provider Registry -Type Value -Identity Foo\Bar\Whatever -Value $valueHash.Registry -Data $result
 
 		Generates a new registry entry.
 	#>

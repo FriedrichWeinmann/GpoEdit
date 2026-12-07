@@ -70,7 +70,13 @@
 		PS C:\> Get-LdapObject -LdapFilter '(objectCategory=group)' -SearchBase 'OU=Groups,DC=contoso,DC=com' -SearchScope OneLevel -Property SamAccountName
 
 		Searches only the immediate children of the specified OU for groups.
+
+	.EXAMPLE
+		PS C:\> Get-LdapObject -LdapFilter '(objectClass=site)' -Configuration -Property Name
+
+		Retrieves Active Directory sites from the configuration container of the selected directory context.
 	#>
+	[Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSReviewUnusedParameter", "")]
 	[Alias('ldap')]
 	[CmdletBinding(DefaultParameterSetName = 'SearchRoot')]
 	param (

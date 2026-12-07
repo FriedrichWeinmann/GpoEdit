@@ -33,10 +33,25 @@
 		Remote sessions in which to create the Group Policy object.
 		Expects to be a session to a Domain Controller.
 
+	.PARAMETER PassThru
+		Return result objects for the changes applied.
+		Mostly useful for troubleshooting in remoting situaitons.
+
 	.EXAMPLE
 		PS C:\> New-GpeGroupPolicy -Name 'Workstation Baseline'
 
 		Creates a Group Policy object named 'Workstation Baseline' in the current domain.
+
+	.EXAMPLE
+		PS C:\> New-GpeGroupPolicy -Name 'Workstation Baseline' -Server 'contoso.com' -Sections Computer
+
+		Creates 'Workstation Baseline' in contoso.com through a remote connection to its PDC Emulator, with only computer settings enabled.
+
+	.EXAMPLE
+		PS C:\> $session = New-PSSession -ComputerName 'dc01.contoso.com'
+		PS C:\> New-GpeGroupPolicy -Name 'Workstation Baseline' -Session $session -PassThru
+
+		Creates 'Workstation Baseline' in the domain of the remote session and returns a result object reporting success or failure.
 	#>
 	[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '')]
 	[CmdletBinding(DefaultParameterSetName = 'Default')]

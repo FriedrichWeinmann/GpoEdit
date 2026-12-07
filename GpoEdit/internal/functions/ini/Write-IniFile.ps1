@@ -13,7 +13,8 @@
 		Path of the INI file to create or replace.
 
 	.PARAMETER Encoding
-		Text encoding used to write the file. The platform default is used when omitted.
+		Text encoding used to write the file. The platform default is used when omitted, unless a byte order mark identifies the encoding.
+		On PowerShell 7, instead of the platform default, it defaults to UTF8.
 
 	.PARAMETER Config
 		Formatting configuration that controls section order, alphabetical sorting, spacing, and extra line breaks.

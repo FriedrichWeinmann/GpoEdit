@@ -1,4 +1,66 @@
 ﻿function Set-GpeGroupPolicy {
+	<#
+	.SYNOPSIS
+		Updates a Group Policy object's properties.
+
+	.DESCRIPTION
+		Finds a Group Policy object by ID or display name and updates its settings.
+		Changes are applied in the current domain, through a selected domain controller, or in one or more remote sessions.
+		Properties not specified are left unchanged.
+
+		Use PassThru to return result objects reporting the outcome of each operation.
+
+	.PARAMETER Name
+		Directory ID or display name of the Group Policy object to update.
+
+	.PARAMETER DisplayName
+		New display name of the Group Policy object.
+		The target domain may not already have a GPO of that name.
+
+	.PARAMETER Comment
+		The comment to assign to the GPO.
+		Specify an empty string to clear the comment text.
+
+	.PARAMETER Sections
+		What sections to enable on the GPO: User, Computer, or both.
+		Specify None to disable both sections. Sections not included are disabled.
+
+	.PARAMETER WmiFilter
+		Name or GUID of the WMI filter to assign to the GPO.
+		Specify an empty string to remove the currently assigned filter.
+
+	.PARAMETER Server
+		Domain or domain controller through which to update the Group Policy object.
+		When a domain is specified, its PDC Emulator is used.
+
+	.PARAMETER Credential
+		Credential used to resolve and connect to the specified server.
+
+	.PARAMETER Session
+		Remote sessions in which to update the Group Policy object.
+		Expects to be a session to a Domain Controller.
+
+	.PARAMETER PassThru
+		Return result objects for the changes applied.
+		Mostly useful for troubleshooting in remoting situations.
+
+	.EXAMPLE
+		PS C:\> Set-GpeGroupPolicy -Name 'Workstation Baseline' -Comment 'Security baseline for managed workstations.'
+
+		Updates the comment of 'Workstation Baseline' in the current domain without changing its other properties.
+
+	.EXAMPLE
+		PS C:\> Set-GpeGroupPolicy -Name 'Workstation Baseline' -Sections Computer -Server 'contoso.com'
+
+		Enables computer settings and disables user settings on 'Workstation Baseline' in contoso.com through its PDC Emulator.
+
+	.EXAMPLE
+		PS C:\> $session = New-PSSession -ComputerName 'dc01.contoso.com'
+		PS C:\> Set-GpeGroupPolicy -Name 'Workstation Baseline' -WmiFilter 'Windows 11 Workstations' -Session $session -PassThru
+
+		Assigns the existing 'Windows 11 Workstations' WMI filter to the GPO in the remote session's domain and returns a result object reporting the outcome.
+	#>
+	[Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSUseShouldProcessForStateChangingFunctions", "")]
 	[CmdletBinding(DefaultParameterSetName = 'Default')]
 	param (
 		[Parameter(Mandatory = $true)]
@@ -167,6 +229,7 @@
 						
 						Searches for all objects with primary group ID 516 (hint: Domain Controllers).
 				#>
+				[Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSReviewUnusedParameter", "")]
 				[Alias('ldap')]
 				[CmdletBinding(DefaultParameterSetName = 'SearchRoot')]
 				param (

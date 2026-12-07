@@ -28,6 +28,17 @@
 		PS C:\> Get-GpeGroupPolicy -Name 'Obsolete Policy' | Remove-GpeGroupPolicy
 
 		Removes the Group Policy object returned for 'Obsolete Policy' by passing its ID through the pipeline.
+
+	.EXAMPLE
+		PS C:\> Remove-GpeGroupPolicy -ID 'Obsolete Policy' -Server 'contoso.com'
+
+		Removes 'Obsolete Policy' in contoso.com through a remote connection to its PDC Emulator.
+
+	.EXAMPLE
+		PS C:\> $session = New-PSSession -ComputerName 'dc01.contoso.com'
+		PS C:\> Remove-GpeGroupPolicy -ID 'Obsolete Policy' -Session $session -PassThru
+
+		Removes 'Obsolete Policy' in the domain of the remote session and returns a result object reporting the outcome.
 	#>
 	[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '')]
 	[CmdletBinding(DefaultParameterSetName = 'Default')]

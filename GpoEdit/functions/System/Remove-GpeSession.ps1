@@ -13,7 +13,8 @@
 		Removes only the deployed module and leaves the remote sessions open.
 
 	.PARAMETER ThrottleLimit
-		Intended maximum concurrency for remote cleanup operations. The current implementation declares but does not apply this value.
+		Maximum number of remote sessions in which cleanup operations run concurrently.
+		Defaults to: 5
 
 	.EXAMPLE
 		PS C:\> Remove-GpeSession -Session $sessions

@@ -1,6 +1,6 @@
 ﻿# GpoEdit
 
-> This Module is part of the [Actie Directory Management Framework](https://admf.one) Project.
+> This Module is part of the [Active Directory Management Framework](https://admf.one) Project.
 
 This module is an extensible tool to read and write the settings in Active Directory Group Policy objects.
 
@@ -49,6 +49,15 @@ Set-GpeSetting -Provider Security -GpName 'Server Baseline' -Type 'System Log' -
 Remove-GpeSession -Session $session
 ```
 
+> Compare Settings between Group Policies
+
+```powershell
+$session1 = New-GpeSession -ComputerName dc1.contoso.com -Credential $cred
+$session2 = New-GpeSession -ComputerName dc1.fabrikam.org -Credential $cred2
+Compare-GpeSetting -SessionA $session1 -PolicyNameA 'T0 Security Baselines' -SessionB $session2 -PolicyNameB 'T0 Security Baselines'
+Remove-GpeSession -Session $session1, $session2
+```
+
 ## Supported Scope
 
 This module is still under development, not everything that can be deployed in default GPOs can currently be modified.
@@ -57,3 +66,4 @@ Supported Extensions / Plugins:
 
 + Registry (All the things covered in ADMX Files)
 + Security (User Rights Assignments, Audit Setting, etc.)
++ Preferences (Group Policy Preferences)
