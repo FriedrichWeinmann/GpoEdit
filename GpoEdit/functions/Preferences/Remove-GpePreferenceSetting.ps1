@@ -113,7 +113,7 @@
 				$gpo = [Microsoft.GroupPolicy.GroupPolicyObject]::new()
 				$gpo.OpenDSGpo($dc, $object.ID, $false, $true)
 				# Increments the GPO version and - if no items remain - unregisters the CSE
-				$gpo.Save($typeInfo.Machine, ($remaining.Count -gt 0), $config.CSE, $config.Tool)
+				$gpo.Save($typeInfo.Machine, ($remaining.Count -gt 0), $config.CSE, $script:_ModuleGUID)
 				$gpo.Dispose()
 			}
 			catch {

@@ -132,3 +132,5 @@ $script:_SecurityIniWriteOverrides = @{
 		'"{0}",{1},"{2}"' -f $Value.Service, $statusCode, $sddlString
 	}
 }
+
+Register-GpeComparisonPolicy -Provider Security -Type 'Service General Setting' -KeysToIgnore Rights,Audit

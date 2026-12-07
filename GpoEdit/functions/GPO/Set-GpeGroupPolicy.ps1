@@ -2,9 +2,9 @@
 	[CmdletBinding(DefaultParameterSetName = 'Default')]
 	param (
 		[Parameter(Mandatory = $true)]
-		[Alias('Name')]
+		[Alias('ID')]
 		[string]
-		$ID,
+		$Name,
 
 		[string]
 		$DisplayName,
@@ -554,6 +554,7 @@
 			$null = $searcher.PropertiesToLoad.Add('CN')
 			$null = $searcher.PropertiesToLoad.Add('gPCFileSysPath')
 			$null = $searcher.PropertiesToLoad.Add('gPCWQLFilter')
+			$null = $searcher.PropertiesToLoad.Add('distinguishedname')
 			$found = $searcher.FindOne()
 
 			if (-not $found) {
@@ -563,8 +564,48 @@
 			$result.GpoName = $($found.Properties.displayName)
 			$result.GpoID = $($found.Properties.cn)
 
-			# Update DisplayName if needed
-			# Update WMI Filter if needed
+			if ($Data.DisplayName -or $Data.WmiFilter) {
+				$update = @{ }
+
+				# Update DisplayName if needed
+				if ($Data.DisplayName) {
+					$searcher.Filter = "(&(objectCategory=groupPolicyContainer)(displayName=$($Data.DisplayName)))"
+					$newNameMatch = $searcher.FindOne()
+					if ($newNameMatch) {
+						$result.Error = "$($result.GpoName) | Error updating GPO DisplayName: GPO with name '$($Data.DisplayName)' already exists!"
+						return $result
+					}
+					$update['displayName'] = $Data.DisplayName
+				}
+				# Update WMI Filter if needed
+				if ($Data.WmiFilter) {
+					if ($Data.WmiFilter -as [guid]) { $update['gPCWQLFilter'] = '[{0};{{{1}}};0]' -f $result.Domain, ($Data.WmiFilter -as [guid]) }
+					else {
+						$searcher.Filter = "(&(objectCategory=msWMI-Som)(msWMI-Name=$($Data.WmiFilter)))"
+						$null = $searcher.PropertiesToLoad.Clear()
+						$null = $searcher.PropertiesToLoad.Add('mswmi-id')
+						$filterRes = $searcher.FindOne()
+						if (-not $filterRes) {
+							$result.Error = "$($result.GpoName) | WMI Filter not found: $($Data.WmiFilter)"
+							return $result
+						}
+						$update['gPCWQLFilter'] = '[{0};{{{1}}};0]' -f $result.Domain, ($($filterRes.Properties.'mswmi-id') -as [guid])
+					}
+				}
+				try { $null = Set-LdapObject -Identity $($found.Properties.distinguishedname) -Replace $update -ErrorAction Stop }
+				catch {
+					$result.Error = "$($result.GpoName) | Failed to update DisplayName or WMI Filter: $_"
+					return $result
+				}
+			}
+			if (-not $Data.WmiFilter -and $Data.Keys -contains 'WmiFilter') {
+				try { $null = Set-LdapObject -Identity $($found.Properties.distinguishedname) -Clear gPCWQLFilter -ErrorAction Stop }
+				catch {
+					$result.Error = "$($result.GpoName) | Failed to clear the WMI Filter: $_"
+					return $result
+				}
+			}
+
 			# Update Sections if needed
 			if ($Data.Sections) {
 				$gpo = [Microsoft.GroupPolicy.GroupPolicyObject]::new()
@@ -608,7 +649,7 @@
 	}
 	process {
 		$data = @{
-			ID = $ID
+			ID = $Name
 		}
 		if ($DisplayName) { $data.DisplayName = $DisplayName }
 		if ($PSBoundParameters.Keys -contains 'Comment') { $data.Comment = $Comment }

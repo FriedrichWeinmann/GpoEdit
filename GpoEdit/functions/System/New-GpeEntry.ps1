@@ -31,7 +31,7 @@
 
 		Generates a new registry entry.
 	#>
-	[Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSUseShouldProcessForStateChangingFunctions", "")]
+	[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '')]
 	[CmdletBinding()]
 	param (
 		[Parameter(Mandatory = $true)]
@@ -59,10 +59,14 @@
 	process {
 		$object = [PSCustomObject]@{
 			PSTypeName = 'GpoEdit.Entry'
-			GPObject   = $GpObject
+			
+			Domain     = $GpObject.Domain
+			PolicyName = $GpObject.DisplayName
 			Provider   = $Provider
 			Type       = $Type
 			Identity   = $Identity
+			
+			GPObject   = $GpObject
 			Data       = $Data
 		}
 		Add-Member -InputObject $object -MemberType ScriptProperty -Name Value -Value $Value -PassThru

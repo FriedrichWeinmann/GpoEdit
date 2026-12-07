@@ -18,3 +18,5 @@ if (-not $global:_GpoEdit_SkipAssemblies) {
 		}
 	}
 }
+
+try { $null = Get-Acl . -ErrorAction Ignore } catch { }

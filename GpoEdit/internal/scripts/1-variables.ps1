@@ -116,3 +116,6 @@ $script:gpExtensionMapping = @{
 	'{FD2D917B-6519-4BF7-8403-456C0C64312F}' = @{ Guid = '{FD2D917B-6519-4BF7-8403-456C0C64312F}'; Name = 'Policy Maker'; Binary = $null }
 	'{FFC64763-70D2-45BC-8DEE-7ACAF1BA7F89}' = @{ Guid = '{FFC64763-70D2-45BC-8DEE-7ACAF1BA7F89}'; Name = 'Policy Maker'; Binary = $null }
 }
+
+# Custom Rules to compare settings
+$script:_GPComparisonPolicies = @{}

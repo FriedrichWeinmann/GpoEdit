@@ -10,9 +10,8 @@
             <TableControl>
                 <AutoSize/>
                 <TableHeaders>
-                    <TableColumnHeader>
-                        <Label>Policy</Label>
-                    </TableColumnHeader>
+                    <TableColumnHeader/>
+                    <TableColumnHeader/>
                     <TableColumnHeader/>
                     <TableColumnHeader/>
                     <TableColumnHeader>
@@ -24,11 +23,10 @@
                     <TableRowEntry>
                         <TableColumnItems>
 							<TableColumnItem>
-                                <ScriptBlock>
-
-$_.GPObject.DisplayName
-
-                                </ScriptBlock>
+                                <PropertyName>Domain</PropertyName>
+							</TableColumnItem>
+							<TableColumnItem>
+                                <PropertyName>PolicyName</PropertyName>
 							</TableColumnItem>
                             <TableColumnItem>
                                 <PropertyName>Provider</PropertyName>
@@ -117,6 +115,72 @@ else { '{0}: {1} > {2}' -f $_.Data.Hive, $Path, $_.Data.ValueName }
                             </TableColumnItem>
                             <TableColumnItem>
                                 <PropertyName>Description</PropertyName>
+                            </TableColumnItem>
+                        </TableColumnItems>
+                    </TableRowEntry>
+                </TableRowEntries>
+            </TableControl>
+        </View>
+
+        <!-- GpoEdit.SettingDelta -->
+        <View>
+            <Name>GpoEdit.SettingDelta</Name>
+            <ViewSelectedBy>
+                <TypeName>GpoEdit.SettingDelta</TypeName>
+            </ViewSelectedBy>
+            <TableControl>
+                <AutoSize/>
+                <TableHeaders>
+                    <TableColumnHeader/>
+                    <TableColumnHeader/>
+                    <TableColumnHeader/>
+                    <TableColumnHeader/>
+                    <TableColumnHeader/>
+                </TableHeaders>
+                <TableRowEntries>
+                    <TableRowEntry>
+                        <TableColumnItems>
+                            <TableColumnItem>
+                                <PropertyName>Type</PropertyName>
+                            </TableColumnItem>
+                            <TableColumnItem>
+                                <PropertyName>Difference</PropertyName>
+                            </TableColumnItem>
+                            <TableColumnItem>
+                                <PropertyName>ValueA</PropertyName>
+                            </TableColumnItem>
+                            <TableColumnItem>
+                                <PropertyName>ValueB</PropertyName>
+                            </TableColumnItem>
+                            <TableColumnItem>
+                                <PropertyName>Identity</PropertyName>
+                            </TableColumnItem>
+                        </TableColumnItems>
+                    </TableRowEntry>
+                </TableRowEntries>
+            </TableControl>
+        </View>
+
+        <!-- GpoEdit.WmiFilter -->
+        <View>
+            <Name>GpoEdit.WmiFilter</Name>
+            <ViewSelectedBy>
+                <TypeName>GpoEdit.WmiFilter</TypeName>
+            </ViewSelectedBy>
+            <TableControl>
+                <AutoSize/>
+                <TableHeaders>
+                    <TableColumnHeader/>
+                    <TableColumnHeader/>
+                </TableHeaders>
+                <TableRowEntries>
+                    <TableRowEntry>
+                        <TableColumnItems>
+                            <TableColumnItem>
+                                <PropertyName>Name</PropertyName>
+                            </TableColumnItem>
+                            <TableColumnItem>
+                                <PropertyName>Filter</PropertyName>
                             </TableColumnItem>
                         </TableColumnItems>
                     </TableRowEntry>
