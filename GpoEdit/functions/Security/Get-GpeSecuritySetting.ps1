@@ -14,15 +14,15 @@
 
 		Reads the security template settings from the Domain Security Group Policy object.
 	#>
-    [CmdletBinding()]
-    param (
+	[CmdletBinding()]
+	param (
 		[Parameter(ValueFromPipeline = $true)]
-        $GpObject
-    )
+		$GpObject
+	)
 	begin {
 		$encoding = [System.Text.Encoding]::GetEncoding("UTF-16LE")
 	}
-    process {
+	process {
 		foreach ($object in $GpObject) {
 			if (-not $object.Path) {
 				Write-Error "No path found on input object: $object" -TargetObject $object
@@ -39,7 +39,7 @@
 				continue
 			}
 
-			$settings = Read-IniFile -Path $secPolPath -Encoding $encoding -AllowEmpty
+			$settings = Read-IniFile -Path $secPolPath -Encoding $encoding -AllowEmpty -HeaderOverride $script:_SecurityIniReadOverrides
 			foreach ($node in $settings.Keys) {
 				if ($node -in 'Unicode', 'Version') { continue }
 
@@ -53,12 +53,12 @@
 						default { $value = $settings.$node.$entry }
 					}
 					New-GpeEntry -GpObject $object -Provider Security -Type $node -Identity $entry -Value { $this.Data.Value } -Data @{
-						Type = $node
-						Name = $entry
+						Type  = $node
+						Name  = $entry
 						Value = $value
 					}
 				}
 			}
 		}
-    }
+	}
 }

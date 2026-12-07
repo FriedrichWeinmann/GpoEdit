@@ -13,10 +13,23 @@
 		Path of the INI file to create or replace.
 
 	.PARAMETER Encoding
-		Text encoding used to write the file. The platform default is used when omitted.
+		Text encoding used to write the file. The platform default is used when omitted, unless a byte order mark identifies the encoding.
+		On PowerShell 7, instead of the platform default, it defaults to UTF8.
 
 	.PARAMETER Config
 		Formatting configuration that controls section order, alphabetical sorting, spacing, and extra line breaks.
+
+	.PARAMETER HeaderOverride
+		Allows providing custom data conversion logic for specific headers in the ini file.
+		This allows custom-converting entries, and thus being more user friendly about the values we can accept.
+
+		Each scriptblock receives three arguments:
+		+ The name of the entry
+		+ The value of the entry
+		+ The default joining string between key and value - " = " or "=". Whether to use it is up to the implementer.
+
+		If it fails, you should throw a terminating error, so that the command knows and reports it failed (for that setting).
+		If it succeedes, you should return the entire line that makes up the entry within the Ini file.
 
 	.EXAMPLE
 		PS C:\> Write-IniFile -Data $data -Path '.\GptTmpl.inf' -Encoding ([System.Text.Encoding]::Unicode) -Config $config
@@ -36,7 +49,10 @@
 		$Encoding,
 
 		[hashtable]
-		$Config
+		$Config,
+
+		[hashtable]
+		$HeaderOverride
 	)
 	begin {
 		function Write-IniSection {
@@ -57,7 +73,10 @@
 				$Data,
 				
 				[AllowNull()]
-				$Override
+				$Override,
+
+				[AllowNull()]
+				$HeaderOverride
 			)
 
 			$Lines.Add("[$Name]")
@@ -86,7 +105,17 @@
 			if ($space) { $joiner = '=' }
 
 			foreach ($entry in $entries) {
-				$Lines.Add(('{0}{1}{2}{3}' -f $indent, $entry, $joiner, $Data.$entry))
+				if ($HeaderOverride.$Name) {
+					try { $line = & $HeaderOverride.$Name $entry $Data.$entry, $joiner }
+					catch {
+						Write-Error "Error writing $Name > $($entry): Failed to calculate value - $_"
+						continue
+					}
+					$Lines.Add($Line)
+				}
+				else {
+					$Lines.Add(('{0}{1}{2}' -f $entry, $joiner, $Data.$entry))
+				}
 				if ($extraLinebreak) { $Lines.Add("") }
 			}
 
@@ -98,7 +127,7 @@
 		$file = [System.IO.FileInfo]$Path
 
 		foreach ($entry in $Config.Order.First) {
-			Write-IniSection -Lines $lines -Name $entry -Defaults $Data.Default -Data $Data.$entry -Override $Config.Types.$entry
+			Write-IniSection -Lines $lines -Name $entry -Defaults $Data.Default -Data $Data.$entry -Override $Config.Types.$entry -HeaderOverride $HeaderOverride
 		}
 
 		$sectionNames = $Data.Keys | Where-Object {
@@ -113,11 +142,11 @@
 		}
 		if ($Config.Order.Alphabetical) { $sectionNames = $sectionNames | Sort-Object }
 		foreach ($sectionName in $sectionNames) {
-			Write-IniSection -Lines $lines -Name $sectionName -Defaults $Data.Default -Data $Data.$sectionName -Override $Config.Types.$sectionName
+			Write-IniSection -Lines $lines -Name $sectionName -Defaults $Data.Default -Data $Data.$sectionName -Override $Config.Types.$sectionName -HeaderOverride $HeaderOverride
 		}
 
 		foreach ($entry in $Config.Order.Last) {
-			Write-IniSection -Lines $lines -Name $entry -Defaults $Data.Default -Data $Data.$entry -Override $Config.Types.$entry
+			Write-IniSection -Lines $lines -Name $entry -Defaults $Data.Default -Data $Data.$entry -Override $Config.Types.$entry -HeaderOverride $HeaderOverride
 		}
 
 		$text = $lines -join "`n"

@@ -26,9 +26,9 @@
 
 		Gets registry settings from the Workstations Group Policy object.
 	#>
-	[Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSUseUsingScopeModifierInNewRunspaces", "")]
+	[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseUsingScopeModifierInNewRunspaces', '')]
 	[CmdletBinding()]
-	Param (
+	param (
 		[string[]]
 		$Provider,
 
@@ -48,6 +48,7 @@
 			-not $Provider -or
 			$_.Name -in $Provider
 		}
+		$allProviders = Get-GpeProvider
 	}
 	process {
 		if ($Session) {
@@ -73,6 +74,15 @@
 		foreach ($gpo in $allGpo) {
 			foreach ($providerObject in $providers) {
 				& $providerObject.Get $gpo
+			}
+			if ($Provider) { continue }
+
+			foreach ($extension in $gpo.MachineExtensions, $gpo.UserExtensions | Write-Output) {
+				if (-not $extension) { continue }
+				if ($extension.Guid -in $allProviders.ExtensionID) { continue }
+				if ($extension.Name -eq 'Core GPO Engine') { continue }
+
+				New-GpeEntry -GpObject $gpo -Provider $extension.Name -Type 'NotImplemented' -Identity 'This GPO Extension has no matching Provider implemented' -Value { 'Unknown settings' } -Data @{}
 			}
 		}
 	}

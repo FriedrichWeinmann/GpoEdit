@@ -4,7 +4,7 @@
 	RootModule        = 'GpoEdit.psm1'
 
 	# Version number of this module.
-	ModuleVersion     = '1.0.0'
+	ModuleVersion     = '1.1.12'
 
 	# Supported PSEditions
 	# CompatiblePSEditions = @()
@@ -62,24 +62,33 @@
 
 	# Functions to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no functions to export.
 	FunctionsToExport = @(
+		'Compare-GpeSetting'
+		'Get-GpeComparisonPolicy'
 		'Get-GpeGroupPolicy'
+		'Get-GpePreferenceSetting'
 		'Get-GpeProvider'
 		'Get-GpeRegistrySetting'
 		'Get-GpeSecuritySetting'
 		'Get-GpeSetting'
+		'Get-GpeWmiFilter'
 		'New-GpeEntry'
 		'New-GpeGroupPolicy'
 		'New-GpeSession'
+		'Register-GpeComparisonPolicy'
 		'Register-GpeProvider'
 		'Remove-GpeGroupPolicy'
+		'Remove-GpePreferenceSetting'
 		'Remove-GpeRegistrySetting'
 		'Remove-GpeSecuritySetting'
 		'Remove-GpeSession'
 		'Remove-GpeSetting'
 		'Resolve-GpeExtension'
+		'Set-GpeGroupPolicy'
+		'Set-GpePreferenceSetting'
 		'Set-GpeRegistrySetting'
 		'Set-GpeSecuritySetting'
 		'Set-GpeSetting'
+		'Unregister-GpeComparisonPolicy'
 	)
 
 	# Cmdlets to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no cmdlets to export.

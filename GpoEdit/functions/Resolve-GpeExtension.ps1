@@ -20,6 +20,11 @@
 		
 		Resolves the GPO extension associated with '{00000000-0000-0000-0000-000000000000}'
 		Which is the 'Core GPO Engine'
+
+	.EXAMPLE
+		PS C:\> Resolve-GpeExtension -String '[{B087BE9D-ED37-454F-AF9C-04291E351182}{BEE07A6A-EC9F-4659-B8C9-0B1937907C83}]'
+
+		Returns the 'Group Policy Registry' extension object with its client-side GUID and binary, and the administrative-side GUID in its ASE property.
 	#>
 	[Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSPossibleIncorrectUsageOfAssignmentOperator", "")]
 	[CmdletBinding()]

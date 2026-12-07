@@ -19,19 +19,21 @@
 	.PARAMETER Value
 		A Scriptblock showing the actual value of the setting.
 		This is used to generate a script property, the code should use $this.Data to access actual data of the entry.
+		Defaults to: {}
 	
 	.PARAMETER Data
 		The actual payload data of the entry.
+		Defaults to: @{ }
 
 	.PARAMETER GpObject
 		The Group Policy object from which the entry was read.
 	
 	.EXAMPLE
-		PS C:\> New-GpeEntry -Provider Registry -Type Value -Identity Foo\Bar\Whatever -Value $valueHash.Registry -Data $result
+		PS C:\> New-GpeEntry -GpObject $gpo -Provider Registry -Type Value -Identity Foo\Bar\Whatever -Value $valueHash.Registry -Data $result
 
 		Generates a new registry entry.
 	#>
-	[Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSUseShouldProcessForStateChangingFunctions", "")]
+	[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '')]
 	[CmdletBinding()]
 	param (
 		[Parameter(Mandatory = $true)]
@@ -59,10 +61,14 @@
 	process {
 		$object = [PSCustomObject]@{
 			PSTypeName = 'GpoEdit.Entry'
-			GPObject   = $GpObject
+			
+			Domain     = $GpObject.Domain
+			PolicyName = $GpObject.DisplayName
 			Provider   = $Provider
 			Type       = $Type
 			Identity   = $Identity
+			
+			GPObject   = $GpObject
 			Data       = $Data
 		}
 		Add-Member -InputObject $object -MemberType ScriptProperty -Name Value -Value $Value -PassThru
