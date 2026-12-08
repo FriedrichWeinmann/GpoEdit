@@ -33,7 +33,7 @@
 
 		Reads the security template as UTF-16 text and retains entries with empty values.
 	#>
-	[OutputType([ordered])]
+	[OutputType([System.Collections.Specialized.OrderedDictionary])]
 	[CmdletBinding()]
 	param (
 		[Parameter(Mandatory = $true)]
