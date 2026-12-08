@@ -4,7 +4,7 @@
 	RootModule        = 'GpoEdit.psm1'
 
 	# Version number of this module.
-	ModuleVersion     = '1.1.12'
+	ModuleVersion     = '1.1.13'
 
 	# Supported PSEditions
 	# CompatiblePSEditions = @()
@@ -115,10 +115,10 @@
 		PSData = @{
 
 			# Tags applied to this module. These help with module discovery in online galleries.
-			# Tags = @()
+			Tags = @('ad', 'ActiveDirectory', 'gpo', 'GroupPOlicy')
 
 			# A URL to the license for this module.
-			LicenseUri   = 'https://github.com/FriedrichWeinmann/GpoEdit/blob/main/LICENSE'
+			LicenseUri   = 'https://github.com/FriedrichWeinmann/GpoEdit/blob/master/LICENSE'
 
 			# A URL to the main website for this project.
 			ProjectUri   = 'https://admf.one'

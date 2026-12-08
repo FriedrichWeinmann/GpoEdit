@@ -1,6 +1,10 @@
 ﻿# Changelog
 
-## 1.1.12 (TBD)
+## 1.1.13 (2026-12-08)
+
++ Fix: Get-GpeSetting - fails on Windows PowerShell
+
+## 1.1.12 (2026-12-07)
 
 + New: Provider "Preferences" - read and write Group Policy Preferences items (Services, Scheduled Tasks, Start Menu, ...)
 + New: Compare-GpeSetting - Compare the settings between two Group Policies
